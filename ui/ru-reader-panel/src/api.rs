@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-pub const DEFAULT_HOTKEY: &str = "ctrl+alt+r";
+pub const DEFAULT_HOTKEY: &str = "caps+r";
 
 pub fn api_base() -> String {
     let port = std::env::var("RU_READER_PORT").ok().and_then(|p| p.parse::<u16>().ok());

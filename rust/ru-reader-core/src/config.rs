@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_PORT: u16 = 43120;
-pub const DEFAULT_HOTKEY: &str = "ctrl+alt+r";
+pub const DEFAULT_HOTKEY: &str = "caps+r";
 
 pub fn appdata() -> PathBuf {
     std::env::var_os("APPDATA")
