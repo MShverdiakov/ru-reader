@@ -2,17 +2,13 @@
 
 <img src="assets/icon.png" alt="ru-reader" width="112" align="right" />
 
-> Выдели текст, нажми `Caps+R` — и нейросеть прочитает его за тебя.
-> Клонируй голос по 15-секундному отрезку и слушай, как он читает.
+Выдели текст, нажми `Caps+R` и нейросеть прочитает его за тебя.
+Клонируй любой голос по 15-секундному отрезку.
 
-Резидентный сервис на Rust для Windows: читает выделенный текст русским
-нейроголосом по `Caps+R`, повторное нажатие — стоп. Локально, без облака,
-аккаунтов и Python.
+сервис на Rust для Windows: читает выделенный текст русским
+синтезированным голосом по `Caps+R`, повторное нажатие — стоп. Полностью локально
 
 - **Голос**: Qwen3-TTS 1.7B + LoRA `ru-stress`, клон по образцу 3–15 с.
-- **Текст**: числа и даты словами, ё/э, термины и аббревиатуры, английские
-  вставки.
-- **Паузы**: тишина на тире, двоеточии, скобках, многоточии и абзацах.
 
 ## Быстрый старт
 
@@ -24,21 +20,7 @@ cd ru-reader\rust
 winget install BrechtSanders.WinLibs.POSIX.UCRT
 powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # ~3,4 ГБ моделей
-# готовых голосов нет — добавь образец, см. раздел «Голос»
-.\target\release\ru-reader-server.exe
 ```
-
-Сервис слушает `http://127.0.0.1:43120`; готовность — `status: "готово"` в
-`/health`, автозапуск — `install-autostart.ps1`. Необязательная панель
-управления (окно на Rune) описана в `ui\ru-reader-panel\README.md`.
-
-## Голос
-
-Готовых голосов нет: клон — это биометрия. Положи в
-`%APPDATA%\ru-reader\voices\<имя>\` образец `reference.wav` (24 кГц, моно,
-3–15 с чистой речи) и его транскрипт `reference.txt`; для английских вставок —
-`reference.en.wav` и `reference.en.txt`. Голос выбирается в панели управления
-или в `%APPDATA%\ru-reader-rs\server.json`.
 
 **Запрещено** клонировать голос без письменного согласия спикера — включая
 голоса публичных лиц. Голоса несовершеннолетних не клонируются никогда.
@@ -48,12 +30,6 @@ powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # ~3,4 ГБ моде
 
 JSON на `http://127.0.0.1:43120`: `/health`, `/voices`, `/config`, `/cache`,
 `/speak`, `/speak_selection`, `/stop`, `/toggle`, `/shutdown`.
-
-## Как это работает
-
-Пайплайн: clean → terms → normalize → ё/э → ударения (ONNX) → переносы. Модели
-скачиваются с проверкой SHA-256 в `%LOCALAPPDATA%\ru-reader\models\qwen-gguf`,
-кэш — в `%LOCALAPPDATA%\ru-reader-rs\cache`. Подробности — `docs/ARCHITECTURE.md`.
 
 ## Лицензия и приватность
 
