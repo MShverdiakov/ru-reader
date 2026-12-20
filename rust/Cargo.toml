@@ -1,0 +1,3 @@
+[workspace]
+members = ["ru-reader-core", "ru-reader-server"]
+resolver = "2"

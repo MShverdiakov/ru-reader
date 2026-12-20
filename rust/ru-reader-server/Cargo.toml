@@ -1,0 +1,13 @@
+[package]
+name = "ru-reader-server"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["ru-reader contributors"]
+description = "Resident Windows TTS service for ru-reader"
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+hound = "3.5"
+ru-reader-core = { path = "../ru-reader-core" }

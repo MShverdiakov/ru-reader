@@ -1,0 +1,28 @@
+[package]
+name = "ru-reader-panel"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Native control panel for ru-reader, built with Rune"
+
+[workspace]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0", default-features = false }
+rune-theme-opencode = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+serde_json = "1"
+ureq = { version = "2", default-features = false }
+
+[features]
+snap = ["rune/tooling"]
+
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "8711d64046dbe951bc98809abde92aad220a1bc0" }
