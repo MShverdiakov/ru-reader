@@ -42,6 +42,10 @@ foreach ($item in $Files) {
     }
 }
 
+$versions = @{
+    "nvidia-cublas-cu12" = "12.9.2.10";
+    "nvidia-cuda-runtime-cu12" = "12.9.79"
+}
 $CudaDir = Join-Path $ModelDir "cuda"
 New-Item -ItemType Directory -Force -Path $CudaDir | Out-Null
 $wanted = @{
@@ -56,9 +60,9 @@ foreach ($package in ($wanted.Values | Sort-Object -Unique)) {
     }
     if ($have) { continue }
     Write-Host "cuda: $package"
-    $meta = Invoke-RestMethod "https://pypi.org/pypi/$package/json"
-    $version = $meta.info.version
-    $wheel = $meta.releases.$version | Where-Object { $_.filename -like "*win_amd64.whl" } | Select-Object -First 1
+    $version = $versions[$package]
+    $meta = Invoke-RestMethod "https://pypi.org/pypi/$package/$version/json"
+    $wheel = $meta.urls | Where-Object { $_.filename -like "*win_amd64.whl" } | Select-Object -First 1
     if (-not $wheel) { throw "${package}: no win_amd64 wheel" }
     $zip = Join-Path $env:TEMP $wheel.filename
     & curl.exe -L --fail --retry 5 -o $zip $wheel.url
