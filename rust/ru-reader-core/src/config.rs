@@ -1,10 +1,21 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_PORT: u16 = 43120;
 pub const DEFAULT_HOTKEY: &str = "caps+r";
+pub const DEFAULT_SPEED: f32 = 1.2;
+pub const DEFAULT_VOICE_DIR: &str = "айдар";
+pub const DEFAULT_VOICE: &str = "clone:айдар";
+
+const DEFAULT_VOICE_FILES: [(&str, &[u8]); 5] = [
+    ("meta.json", include_bytes!("data/aydar/meta.json")),
+    ("reference.en.txt", include_bytes!("data/aydar/reference.en.txt")),
+    ("reference.en.wav", include_bytes!("data/aydar/reference.en.wav")),
+    ("reference.txt", include_bytes!("data/aydar/reference.txt")),
+    ("reference.wav", include_bytes!("data/aydar/reference.wav")),
+];
 
 pub fn appdata() -> PathBuf {
     std::env::var_os("APPDATA")
@@ -62,12 +73,36 @@ pub fn load_server() -> ServerConfig {
         .and_then(|text| serde_json::from_str::<ServerConfig>(&text).ok())
         .unwrap_or_default();
     if config.voice.is_empty() {
-        config.voice = list_voices()
-            .first()
-            .map(|voice| voice.id.clone())
-            .unwrap_or_default();
+        config.voice = default_voice(&list_voices());
     }
     config
+}
+
+pub fn install_default_voice() -> Result<bool> {
+    install_default_voice_into(&voices_dir())
+}
+
+fn install_default_voice_into(voices: &Path) -> Result<bool> {
+    if voices.exists() {
+        return Ok(false);
+    }
+    let directory = voices.join(DEFAULT_VOICE_DIR);
+    std::fs::create_dir_all(&directory)
+        .with_context(|| format!("create {}", directory.display()))?;
+    for (name, bytes) in DEFAULT_VOICE_FILES {
+        std::fs::write(directory.join(name), bytes)?;
+    }
+    Ok(true)
+}
+
+fn default_voice(voices: &[VoiceItem]) -> String {
+    voices
+        .iter()
+        .map(|voice| voice.id.as_str())
+        .find(|id| id == &DEFAULT_VOICE)
+        .or_else(|| voices.first().map(|voice| voice.id.as_str()))
+        .unwrap_or_default()
+        .to_string()
 }
 
 pub fn save_server(config: &ServerConfig) -> Result<()> {
@@ -127,4 +162,41 @@ pub fn voice_dir(id: &str) -> Option<PathBuf> {
     let slug = id.strip_prefix("clone:").unwrap_or(id);
     let directory = voices_dir().join(slug);
     (!slug.is_empty() && directory.exists()).then_some(directory)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn voice(id: &str) -> VoiceItem {
+        VoiceItem {
+            id: id.to_string(),
+            name: String::new(),
+            directory: PathBuf::new(),
+        }
+    }
+
+    #[test]
+    fn default_voice_prefers_the_shipped_one() {
+        let voices = [voice("clone:образец"), voice(DEFAULT_VOICE)];
+        assert_eq!(default_voice(&voices), DEFAULT_VOICE);
+        assert_eq!(default_voice(&voices[..1]), "clone:образец");
+        assert_eq!(default_voice(&[]), "");
+    }
+
+    #[test]
+    fn default_voice_is_installed_only_into_a_new_voices_folder() {
+        let root = std::env::temp_dir().join(format!("ru-reader-voices-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        assert!(!root.exists());
+        assert!(install_default_voice_into(&root).unwrap());
+        for (name, bytes) in DEFAULT_VOICE_FILES {
+            assert_eq!(
+                std::fs::read(root.join(DEFAULT_VOICE_DIR).join(name)).unwrap(),
+                bytes
+            );
+        }
+        assert!(!install_default_voice_into(&root).unwrap());
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

@@ -11,6 +11,7 @@ Thumbs.db
 *.bin
 *.npz
 *.wav
+!rust/ru-reader-core/src/data/aydar/*.wav
 *.mp3
 *.flac
 *.ogg

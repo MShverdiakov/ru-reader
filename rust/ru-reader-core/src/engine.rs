@@ -61,7 +61,7 @@ impl Settings {
         let default_pauses = over.get("engine").and_then(Value::as_str) != Some("native");
         Self {
             voice,
-            speed: as_f32(pick("speed"), 1.0).clamp(0.5, 2.0),
+            speed: as_f32(pick("speed"), config::DEFAULT_SPEED).clamp(0.5, 2.0),
             volume: as_f32(pick("volume"), 1.0).clamp(0.0, 2.0),
             seed: as_i64(pick("seed"), as_i64(qwen_pick("seed"), server.seed)),
             max_run_chars: if max_run_chars == 0 { 600 } else { max_run_chars as usize },

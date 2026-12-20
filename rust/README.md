@@ -34,14 +34,20 @@ cargo build --release -p ru-reader-server
 
 Binary: `rust\target\release\ru-reader-server.exe`.
 
-The first run needs the models and at least one voice:
+The first run needs the models:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # Qwen GGUF + engine, ~3.4 GB
-# voice: copy reference.wav + reference.txt into %APPDATA%\ru-reader\voices\<name>
 ```
 
+The reference voice «айдар» is embedded in the binary. On the first start, when
+`%APPDATA%\ru-reader\voices` does not exist yet, the service copies it there and
+selects it; the default speed is 1.2. To add a voice, copy `reference.wav` and
+`reference.txt` into `%APPDATA%\ru-reader\voices\<name>`.
+
 Windows 10/11. Qwen needs an NVIDIA GPU with 8 GB+. No Python, no CPU fallback.
+Speeds other than 1.0 keep the voice pitch through `ffmpeg`; without it the
+pitch changes.
 
 ## Run
 
@@ -158,7 +164,8 @@ the selection reading instead. Injected key events are ignored unless
 - `qwen.dll` paths, device and LoRA scale are currently fixed to the live
   layout (`CUDA0`, `lora_scale = 2.0`).
 - The cache stores PCM16 WAV (24 kHz mono), readable by `ffmpeg` and STT tools.
-- A voice sample is required; none is shipped (cloning is biometric).
+- A voice sample is required. The default sample «айдар» ships with the
+  speaker's written consent (`VOICE_CLONING.md`).
 - Cache trimming (`cache_mb`, default 500 MB) runs at start and after every
   write, oldest WAV first; `DELETE /cache` still drops everything. `cache_mb: 0`
   disables trimming.

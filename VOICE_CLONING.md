@@ -42,7 +42,8 @@ feature you agree to this policy.
 
 ## Scope
 
-This repository ships **no voice samples**. The maintainers do not host,
-distribute or endorse cloned voices. Responsibility for the recordings,
-consent and generated content rests with the user. Contributions that violate
-this policy will be removed.
+This repository ships **one reference voice sample**: «айдар», included with
+the prior written consent of its speaker and installed as the default voice.
+The maintainers do not host or distribute other cloned voices. Responsibility
+for any other recordings, consent and generated content rests with the user.
+Contributions that violate this policy will be removed.

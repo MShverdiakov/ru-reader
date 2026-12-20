@@ -11,6 +11,8 @@ voice samples or usage data to the developer.
   `%APPDATA%\ru-reader-rs`, the cache of generated audio in
   `%LOCALAPPDATA%\ru-reader-rs`, and the downloaded models and dictionaries in
   `%LOCALAPPDATA%\ru-reader`.
+- The reference voice «айдар» ships inside the program; on the first start the
+  service copies it to `%APPDATA%\ru-reader\voices` and selects it.
 - Voice references (`reference.wav`, `reference.txt`, `reference.en.wav`,
   `reference.en.txt`) are personal/biometric data. Delete the voice folder to
   remove them.

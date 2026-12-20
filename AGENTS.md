@@ -58,6 +58,7 @@ git clone https://github.com/MShverdiakov/ru-reader.git C:\ru-reader
 cd C:\ru-reader\rust
 winget install Rustlang.Rustup                       # если rustc ещё не установлен
 winget install BrechtSanders.WinLibs.POSIX.UCRT
+winget install Gyan.FFmpeg                           # держит высоту голоса
 powershell -ExecutionPolicy Bypass -File build.ps1        # около 3 минут
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1 # 3,4 ГБ, 5-7 минут
 ```
@@ -74,35 +75,25 @@ powershell -ExecutionPolicy Bypass -File fetch-models.ps1 # 3,4 ГБ, 5-7 мин
 
 ## Голос
 
-Голос — это папка `%APPDATA%\ru-reader\voices\<имя>\` с файлами `reference.wav`
-(24 кГц, моно, 3–15 секунд чистой речи) и `reference.txt` с точной расшифровкой
-записи. Для английских вставок добавляются `reference.en.wav` и
-`reference.en.txt`.
+Голос «айдар» встроен в программу, и после установки ничего добавлять не
+нужно. Стандартные настройки: голос «айдар», скорость чтения 1.2, горячая
+клавиша `Caps+R`.
+
+При первом запуске, если папки `%APPDATA%\ru-reader\voices` ещё не существует,
+сервис сам копирует туда встроенный голос и выбирает его. Если пользователь
+удалил папку встроенного голоса, она не появится снова до тех пор, пока не
+удалена вся папка `voices`.
+
+Свой голос — это папка `%APPDATA%\ru-reader\voices\<имя>\` с файлами
+`reference.wav` (24 кГц, моно, 3–15 секунд чистой речи) и `reference.txt` с
+точной расшифровкой записи. Для английских вставок добавляются
+`reference.en.wav` и `reference.en.txt`. Голос выбирается запросом
+`POST /config` с полем `voice`.
 
 Правила файла `VOICE_CLONING.md` обязательны и для агента: голос можно
 клонировать только с письменного согласия самого говорящего, а голоса
 публичных людей и несовершеннолетних запрещены. Не создавай клон голоса
 человека по своему усмотрению; попроси образец у пользователя.
-
-Для технической проверки синтеза подходит голосовая функция Windows: она не
-принадлежит человеку. Запиши фразу в файл `reference.txt` в кодировке UTF-8,
-создай рядом `reference.wav` и удали папку после проверки.
-
-```powershell
-$dir = "$env:APPDATA\ru-reader\voices\test"
-$text = (Get-Content "$dir\reference.txt" -Encoding UTF8 -Raw).Trim()
-Add-Type -AssemblyName System.Speech
-$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$ru = $synth.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like "ru*" } | Select-Object -First 1
-if ($ru) { $synth.SelectVoice($ru.VoiceInfo.Name) }
-$format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(24000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
-$synth.SetOutputToWaveFile("$dir\reference.wav", $format)
-$synth.Speak($text)
-$synth.Dispose()
-```
-
-На свежей установке единственный голос выбирается сам. Пустое поле `voice` в
-ответе `/health` означает, что голосов нет.
 
 ## Проверка
 
@@ -121,11 +112,12 @@ Invoke-RestMethod -Method Post http://127.0.0.1:43120/speak -Body ([Text.Encodin
 
 Запрос `/speak` возвращается сразу. Дальше опрашивай `/health`, пока `busy` и
 `playing` не станут `false`, а `progress.done` не станет больше нуля. Непустое
-поле `error` означает, что чтение не удалось.
+поле `error` означает, что чтение не удалось. На свежей установке ответ
+`/health` показывает `voice` равным `clone:айдар`.
 
 Дымовой тест запускает запасной экземпляр сервиса на порту 43129, произносит
-фразу и останавливает его. Нужен хотя бы один голос. Ответ `PASS` и код
-выхода 0 означают, что сервис исправен.
+фразу и останавливает его. На порту 43129 не должно быть другого экземпляра
+сервиса. Ответ `PASS` и код выхода 0 означают, что сервис исправен.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File smoke.ps1
@@ -162,8 +154,9 @@ cd C:\ru-reader\ui\ru-reader-panel
 | `модель не загружена` | Модели не скачаны или повреждены | Повтори `fetch-models.ps1` |
 | `init CUDA0 failed` | Видеокарта или драйвер не подходят | Проверь `nvidia-smi` и обнови драйвер |
 | `cannot bind 127.0.0.1:43120` | Порт занят, чаще всего вторым экземпляром сервиса | Останови лишний экземпляр через `POST /shutdown` или запусти с `--port` |
-| `voice not found` | Голоса нет | Добавь голос, как описано выше |
-| `smoke.ps1`: `service did not become ready in 60 s` | Модель не загрузилась | Запусти сервис вручную и прочитай его вывод в потоке ошибок |
+| Голос звучит заметно выше обычного | Программа ffmpeg не найдена | Установи её (`winget install Gyan.FFmpeg`) и перезапусти сервис |
+| `voice not found` | В `%APPDATA%\ru-reader-rs\server.json` указан удалённый голос | Выбери другой голос запросом `POST /config` или удали поле `voice` из файла настроек |
+| `smoke.ps1`: `service did not become ready in 60 s` | Модель не загрузилась, либо порт 43129 занят другим экземпляром сервиса | Останови все экземпляры сервиса, запусти один вручную и прочитай его вывод в потоке ошибок |
 
 ## Правила работы на компьютере пользователя
 
@@ -176,16 +169,16 @@ cd C:\ru-reader\ui\ru-reader-panel
   сохрани содержимое буфера и верни его после.
 - Не меняй глобальные настройки без согласия пользователя: переменные
   окружения, команду `rustup default`, переменную `PATH`.
-- Не добавляй образцы голосов в репозиторий и не отправляй их в сеть.
-- Скорость выше или ниже 1.0 без программы ffmpeg меняет высоту голоса. Для
-  чтения с сохранением высоты установи ffmpeg: `winget install Gyan.FFmpeg`.
+- Не добавляй в репозиторий другие образцы голосов и не отправляй образцы
+  голосов в сеть.
 
 ## Что проверено
 
 Всё перечисленное проверено на одном компьютере: Windows 11, видеокарта
 RTX 5070 с 12 ГБ памяти, драйвер NVIDIA 617.42. Там же воспроизведены и
-исправлены ошибки из таблицы. Условия кириллического имени учётной записи
-имитировались папками с кириллицей в пути.
+исправлены ошибки из таблицы, а на пустой папке данных проверены встроенный
+голос и скорость 1.2. Условия кириллического имени учётной записи имитировались
+папками с кириллицей в пути.
 
 Не проверялось: другие видеокарты и драйверы, Windows 10, установка Git и Rust
 через winget с нуля.

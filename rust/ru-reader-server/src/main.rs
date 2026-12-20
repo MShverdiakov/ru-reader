@@ -35,6 +35,9 @@ fn main() -> Result<()> {
         }
     }
 
+    if let Err(error) = config::install_default_voice() {
+        eprintln!("[server] default voice not installed: {error:#}");
+    }
     let cfg = config::load_server();
     let port = port_override.unwrap_or(cfg.port);
     let settings = Settings::load(&cfg);

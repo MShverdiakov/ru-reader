@@ -12,6 +12,7 @@ Everything the Rust pipeline needs is compiled with `include_str!` /
 | `ruaccent/vocab.txt` | Character vocabulary for the accent model. | MIT. Copyright 2026 Denis Petrov. |
 | `ruaccent/omographs.txt` | Words whose stress is context-dependent; left unaccented. | MIT. Copyright 2026 Denis Petrov. |
 | `LICENSE-voicy.txt` | Attribution for the voicy text-preparation approach. | MIT. Copyright (c) 2026 olluorg. |
+| `aydar/` | Reference voice «айдар»: `reference.wav`, `reference.txt`, `reference.en.wav`, `reference.en.txt`, `meta.json`. Copied into `%APPDATA%\ru-reader\voices` on the first start. | Project asset, included with the written consent of its speaker. See `VOICE_CLONING.md`. |
 
 The ruaccent files come from `ruaccent/accentuator` on Hugging Face
 (`nn/nn_accent/model.onnx`, `vocab.txt` and `dictionary/omographs.json.gz`),

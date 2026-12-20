@@ -78,6 +78,7 @@ pronunciation or third-party components.
 
 ## Voice cloning
 
-Voice cloning is subject to `VOICE_CLONING.md`. The repository ships no voice
-samples; a cloned voice is personal/biometric data and must be used only with
-the speaker's prior written consent.
+Voice cloning is subject to `VOICE_CLONING.md`. The repository ships one
+reference voice sample, «айдар», included with the prior written consent of its
+speaker. Any other cloned voice is personal/biometric data and must be used
+only with the speaker's prior written consent.

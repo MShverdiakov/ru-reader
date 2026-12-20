@@ -19,9 +19,13 @@
 git clone https://github.com/MShverdiakov/ru-reader.git ru-reader
 cd ru-reader\rust
 winget install BrechtSanders.WinLibs.POSIX.UCRT
+winget install Gyan.FFmpeg                               # держит высоту голоса
 powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # ~3,4 ГБ моделей
 ```
+
+Голос «айдар» уже внутри и выбран по умолчанию, скорость чтения — 1.2: после
+установки сервис читает сразу.
 
 **Запрещено** клонировать голос без письменного согласия спикера — включая
 голоса публичных лиц. Голоса несовершеннолетних не клонируются никогда.
