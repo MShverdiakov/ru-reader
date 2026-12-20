@@ -8,6 +8,8 @@
 сервис на Rust для Windows: читает выделенный текст русским
 синтезированным голосом по `Caps+R`, повторное нажатие — стоп. Полностью локально
 
+автор - https://t.me/neuromikhail
+
 - **Голос**: Qwen3-TTS 1.7B + LoRA `ru-stress`, клон по образцу 3–15 с.
 
 ## Быстрый старт
@@ -15,6 +17,7 @@
 Нужны Windows 10/11, NVIDIA GPU 8 ГБ+ (CPU-режима нет) и Rust; его GNU-тулчейн
 подхватит `rust-toolchain.toml`. Клонируй в путь без кириллицы, например `C:\ru-reader`.
 
+отправь своему агенту "установи мне https://github.com/MShverdiakov/ru-reader" или
 ```powershell
 git clone https://github.com/MShverdiakov/ru-reader.git ru-reader
 cd ru-reader\rust
@@ -23,9 +26,6 @@ winget install Gyan.FFmpeg                               # держит высо
 powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # ~3,4 ГБ моделей
 ```
-
-Голос «айдар» уже внутри и выбран по умолчанию, скорость чтения — 1.2: после
-установки сервис читает сразу.
 
 **Запрещено** клонировать голос без письменного согласия спикера — включая
 голоса публичных лиц. Голоса несовершеннолетних не клонируются никогда.
