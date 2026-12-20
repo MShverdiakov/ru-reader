@@ -12,7 +12,8 @@
 
 ## Быстрый старт
 
-Нужны Windows 10/11, NVIDIA GPU 8 ГБ+ (CPU-режима нет) и Rust GNU toolchain.
+Нужны Windows 10/11, NVIDIA GPU 8 ГБ+ (CPU-режима нет) и Rust; его GNU-тулчейн
+подхватит `rust-toolchain.toml`. Клонируй в путь без кириллицы, например `C:\ru-reader`.
 
 ```powershell
 git clone https://github.com/MShverdiakov/ru-reader.git ru-reader

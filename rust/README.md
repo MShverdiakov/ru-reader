@@ -21,7 +21,10 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
 `build.ps1` finds `dlltool.exe` in WinGet packages (or PATH), sets `PATH`,
-builds and prints the binary path. Manual build:
+builds and prints the binary path. `rust-toolchain.toml` in the repository root
+selects the GNU toolchain. The project path must contain ASCII characters only:
+`build.ps1` refuses others, because the GNU linker fails on Cyrillic paths.
+Manual build:
 
 ```powershell
 $mingw = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin"

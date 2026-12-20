@@ -92,6 +92,35 @@ extern "system" {
     fn LoadLibraryW(name: *const u16) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
     fn FreeLibrary(module: *mut c_void) -> i32;
+    fn GetShortPathNameW(long: *const u16, short: *mut u16, size: u32) -> u32;
+}
+
+fn engine_path(path: &Path) -> Result<CString> {
+    let text = path.to_string_lossy().into_owned();
+    if text.is_ascii() {
+        return Ok(CString::new(text)?);
+    }
+    let wide: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let mut short = vec![0u16; wide.len() + 16];
+    let mut len =
+        unsafe { GetShortPathNameW(wide.as_ptr(), short.as_mut_ptr(), short.len() as u32) } as usize;
+    if len > 0 && len >= short.len() {
+        short = vec![0u16; len + 1];
+        len = unsafe { GetShortPathNameW(wide.as_ptr(), short.as_mut_ptr(), short.len() as u32) } as usize;
+    }
+    let text = if len > 0 && len < short.len() {
+        String::from_utf16_lossy(&short[..len])
+    } else {
+        text
+    };
+    if !text.is_ascii() {
+        bail!("model path has non-ASCII characters without a short name: {}", path.display());
+    }
+    Ok(CString::new(text)?)
 }
 
 struct Dll(*mut c_void);
@@ -276,9 +305,9 @@ impl QwenEngine {
             let extract_voice: QtExtractVoiceRef = dll.sym("qt_extract_voice_ref")?;
             let voice_free: QtVoiceRefFree = dll.sym("qt_voice_ref_free")?;
 
-            let model = CString::new(paths.model.to_string_lossy().as_bytes())?;
-            let codec = CString::new(paths.codec.to_string_lossy().as_bytes())?;
-            let lora = CString::new(paths.lora.to_string_lossy().as_bytes())?;
+            let model = engine_path(&paths.model)?;
+            let codec = engine_path(&paths.codec)?;
+            let lora = engine_path(&paths.lora)?;
 
             let mut ctx = ptr::null_mut();
             for device in ["CUDA0", "CPU"] {
@@ -449,5 +478,22 @@ mod tests {
         assert_eq!(sampling.top_p, DEFAULT_TOP_P);
         assert_eq!(sampling.subtalker_top_k, DEFAULT_TOP_K);
         assert_eq!(sampling.subtalker_top_p, DEFAULT_TOP_P);
+    }
+
+    #[test]
+    fn engine_paths_are_ascii_for_non_ascii_directories() {
+        let dir = std::env::temp_dir().join("ru-reader-проверка-пути");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("model.gguf");
+        std::fs::write(&path, b"test").unwrap();
+        if let Ok(short) = engine_path(&path) {
+            let text = short.to_string_lossy();
+            assert!(text.is_ascii());
+            assert_eq!(
+                std::fs::canonicalize(Path::new(text.as_ref())).unwrap(),
+                std::fs::canonicalize(&path).unwrap()
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

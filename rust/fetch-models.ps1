@@ -25,7 +25,7 @@ foreach ($item in $Files) {
     New-Item -ItemType Directory -Force -Path $parent | Out-Null
     if ((Test-Path $target) -and ((Get-Item $target).Length -eq $item.Size) -and ((Get-Sha256 $target) -eq $item.Sha)) {
         Write-Host "$($item.Path): already present"
-        if ($item.Zip) {
+        if ($item.Zip -and -not (Test-Path (Join-Path $parent "qwen.dll"))) {
             Expand-Archive -Path $target -DestinationPath $parent -Force
         }
         continue
