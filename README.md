@@ -3,12 +3,10 @@
 <img src="assets/icon.png" alt="ru-reader" width="112" align="right" />
 
 Выдели текст, нажми `Caps+R` и нейросеть прочитает его за тебя.
-Клонируй любой голос по 15-секундному отрезку.
+Клонируй любой голос по отрезку 3–15 секунд.
 
 сервис на Rust для Windows: читает выделенный текст русским
 синтезированным голосом по `Caps+R`, повторное нажатие — стоп. Полностью локально
-
-автор - https://t.me/neuromikhail
 
 - **Голос**: Qwen3-TTS 1.7B + LoRA `ru-stress`, клон по образцу 3–15 с.
 
@@ -21,15 +19,30 @@
 ```powershell
 git clone https://github.com/MShverdiakov/ru-reader.git ru-reader
 cd ru-reader\rust
+winget install Rustlang.Rustup                        # если Rust ещё не установлен
 winget install BrechtSanders.WinLibs.POSIX.UCRT
 winget install Gyan.FFmpeg                               # держит высоту голоса
 powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File fetch-models.ps1   # ~3,4 ГБ моделей
 ```
 
+Подробная установка, проверка и разбор ошибок — `INSTALL.md`.
+
 **Запрещено** клонировать голос без письменного согласия спикера — включая
 голоса публичных лиц. Голоса несовершеннолетних не клонируются никогда.
 Политика — `VOICE_CLONING.md`.
+
+## Панель
+
+Необязательная панель управления на Rune: голос, скорость, паузы, запуск и
+остановка сервиса.
+
+![Панель](ui/ru-reader-panel/screenshot.png)
+
+```powershell
+cd ui\ru-reader-panel
+.\run.cmd     # первая сборка около 1 ГБ
+```
 
 ## API
 
